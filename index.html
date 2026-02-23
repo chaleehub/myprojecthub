@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --border: #1e1e2e;
+      --text: #e8e8f0;
+      --muted: #666680;
+      --accent: #7c3aed;
+      --accent2: #f59e0b;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.4;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    header {
+      padding: 3rem 0 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 2.5rem;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo span {
+      -webkit-text-fill-color: var(--accent2);
+    }
+
+    .header-meta {
+      text-align: right;
+    }
+
+    .project-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .project-count strong {
+      color: var(--accent2);
+      font-size: 1.8rem;
+      font-family: 'Syne', sans-serif;
+      display: block;
+      line-height: 1;
+    }
+
+    /* Intro */
+    .intro {
+      padding: 4rem 0 2rem;
+    }
+
+    .intro h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      max-width: 700px;
+    }
+
+    .intro h1 em {
+      font-style: normal;
+      color: var(--accent2);
+    }
+
+    .intro p {
+      margin-top: 1.2rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 500px;
+      line-height: 1.7;
+    }
+
+    /* Search / Filter */
+    .toolbar {
+      padding: 2rem 0;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1.2rem;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box::placeholder { color: var(--muted); }
+    .search-box:focus { border-color: var(--accent); }
+
+    #tag-filter {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tag-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.4rem 1rem;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+      letter-spacing: 0.05em;
+    }
+
+    .tag-btn:hover, .tag-btn.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(124,58,237,0.15);
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+      padding-bottom: 5rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 20px 60px rgba(124,58,237,0.15);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-banner {
+      height: 6px;
+    }
+
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      margin-bottom: 1.2rem;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tags {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      background: rgba(255,255,255,0.06);
+      border-radius: 4px;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .card-date {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .card-actions {
+      margin-top: 1.2rem;
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .btn-open, .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .btn-open {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-open:hover {
+      background: #6d28d9;
+      transform: translateY(-1px);
+    }
+
+    .btn-download {
+      background: rgba(255,255,255,0.07);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-download:hover {
+      background: rgba(255,255,255,0.12);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    /* Empty state */
+    .empty {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 5rem 0;
+      color: var(--muted);
+    }
+
+    .empty h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    /* How to add section */
+    .how-to {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .how-to h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 1.2rem;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .step {
+      display: flex;
+      gap: 0.8rem;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step-text {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .step-text strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    code {
+      background: rgba(124,58,237,0.2);
+      border-radius: 4px;
+      padding: 0.1em 0.4em;
+      font-size: 0.85em;
+      color: #c4b5fd;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-inner">
+      <div class="logo">My<span>Hub</span></div>
+      <div class="header-meta">
+        <div class="project-count">
+          <strong id="count">0</strong>
+          projects
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="intro">
+    <h1>Everything I've <em>built</em>,<br>in one place.</h1>
+    <p>This is your personal hub. Every time you build a new website or project, add it here and it becomes a page you can visit anytime.</p>
+  </section>
+
+  <div class="how-to">
+    <h3>How to add a new project</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <strong>Build your project</strong>
+          Save your HTML file inside the <code>/projects/</code> folder
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <strong>Open projects.js</strong>
+          Add a new entry with your title, description, filename, and tags
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <strong>Push to GitHub</strong>
+          Commit & push. Your new project card appears instantly on the site
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input class="search-box" id="search" type="text" placeholder="Search projects..." />
+    <div id="tag-filter"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<script src="projects.js"></script>
+<script>
+  // Render cards
+  const grid = document.getElementById('grid');
+  const countEl = document.getElementById('count');
+  const searchEl = document.getElementById('search');
+  const tagFilterEl = document.getElementById('tag-filter');
+
+  // Collect all tags
+  const allTags = [...new Set(PROJECTS.flatMap(p => p.tags || []))];
+  let activeTag = null;
+
+  countEl.textContent = PROJECTS.length;
+
+  // Build tag buttons
+  if (allTags.length) {
+    const allBtn = document.createElement('button');
+    allBtn.className = 'tag-btn active';
+    allBtn.textContent = 'All';
+    allBtn.onclick = () => { activeTag = null; setActiveTagBtn(allBtn); render(); };
+    tagFilterEl.appendChild(allBtn);
+
+    allTags.forEach(tag => {
+      const btn = document.createElement('button');
+      btn.className = 'tag-btn';
+      btn.textContent = tag;
+      btn.onclick = () => { activeTag = tag; setActiveTagBtn(btn); render(); };
+      tagFilterEl.appendChild(btn);
+    });
+  }
+
+  function setActiveTagBtn(active) {
+    tagFilterEl.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+    active.classList.add('active');
+  }
+
+  function render() {
+    const query = searchEl.value.toLowerCase();
+    const filtered = PROJECTS.filter(p => {
+      const matchSearch = !query ||
+        p.title.toLowerCase().includes(query) ||
+        p.description.toLowerCase().includes(query);
+      const matchTag = !activeTag || (p.tags && p.tags.includes(activeTag));
+      return matchSearch && matchTag;
+    });
+
+    grid.innerHTML = '';
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty"><h3>No projects found</h3><p>Try a different search or tag filter.</p></div>`;
+      return;
+    }
+
+    filtered.forEach((project, i) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.animationDelay = `${i * 0.06}s`;
+
+      const color = project.color || '#7c3aed';
+      const date = project.date ? new Date(project.date).toLocaleDateString('en-US', { year:'numeric', month:'short' }) : '';
+      // Derive a filename for download from the file path
+      const filename = project.file.split('/').pop();
+
+      card.innerHTML = `
+        <div class="card-banner" style="background:${color}"></div>
+        <div class="card-body">
+          <div class="card-title">${project.title}</div>
+          <div class="card-desc">${project.description}</div>
+          <div class="card-footer">
+            <div class="tags">${(project.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+            <div class="card-date">${date}</div>
+          </div>
+          <div class="card-actions">
+            <a class="btn-open" href="${project.file}" target="_blank" rel="noopener">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              Open
+            </a>
+            <a class="btn-download" href="${project.file}" download="${filename}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download
+            </a>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  searchEl.addEventListener('input', render);
+  render();
+</script>
+</body>
+</html>
